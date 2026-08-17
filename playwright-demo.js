@@ -61,10 +61,6 @@ async function openPlaywrightDocs(options = {}) {
     await page.screenshot({ path: config.screenshotPath });
     console.log(`✓ Screenshot saved as ${config.screenshotPath}`);
     
-    // Wait for main content to be visible
-    console.log('Waiting for main content...');
-    await page.waitForLoadState('domcontentloaded');
-    
     // Get page content statistics
     const headings = await page.locator('h1').allTextContents();
     const links = await page.locator('a').count();
@@ -105,11 +101,14 @@ async function openPlaywrightDocs(options = {}) {
     
     console.log('\n✓ Playwright demo completed successfully!');
     console.log('✓ All assertions passed!');
-    return { success: true, pageTitle: title, headingCount: headings.length };
+    return { success: true, pageTitle: title, headingCount: headings.length, getStartedFound: getStartedCount > 0 };
     
   } catch (error) {
     console.error('❌ Error during demo:', error.message);
-    process.exitCode = 1;
+    // only set exit code when running as a standalone script, not when used as a module
+    if (require.main === module) {
+      process.exitCode = 1;
+    }
     return { success: false, error: error.message };
   } finally {
     // Close the browser safely
