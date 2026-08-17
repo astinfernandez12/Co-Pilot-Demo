@@ -16,8 +16,8 @@ async function openPlaywrightDocs(options = {}) {
   
   try {
     // Validate URL
-    if (!config.url.startsWith('http')) {
-      throw new Error('Invalid URL: URL must start with http or https');
+    if (!config.url.startsWith('http://') && !config.url.startsWith('https://')) {
+      throw new Error('Invalid URL: URL must start with http:// or https://');
     }
 
     // Launch browser in headless mode
@@ -61,10 +61,6 @@ async function openPlaywrightDocs(options = {}) {
     await page.screenshot({ path: config.screenshotPath });
     console.log(`✓ Screenshot saved as ${config.screenshotPath}`);
     
-    // Wait for main content to be visible
-    console.log('Waiting for main content...');
-    await page.waitForLoadState('domcontentloaded');
-    
     // Get page content statistics
     const headings = await page.locator('h1').allTextContents();
     const links = await page.locator('a').count();
@@ -94,14 +90,41 @@ async function openPlaywrightDocs(options = {}) {
       throw new Error(`Assertion failed: Expected URL to contain "playwright.dev", but got "${currentUrl}"`);
     }
     console.log(`✓ Assertion passed: Current URL is on correct domain (${currentUrl})`);
-    
+
+    // Assertion: Verify the homepage has a "Get started" call-to-action link
+    const getStartedLink = page.locator('a', { hasText: /get started/i });
+    const getStartedCount = await getStartedLink.count();
+    if (getStartedCount === 0) {
+      throw new Error('Assertion failed: Expected a "Get started" link on the homepage, but none was found');
+    }
+    console.log(`✓ Assertion passed: "Get started" call-to-action link is present on the homepage`);
+
+    // Assertion: Verify the page meta description is present and non-empty
+    // page.getAttribute returns null immediately when the element is absent; locator.getAttribute would time out instead
+    const metaDescription = await page.getAttribute('meta[name="description"]', 'content');
+    if (!metaDescription || metaDescription.trim().length === 0) {
+      throw new Error('Assertion failed: Expected a non-empty meta description on the homepage');
+    }
+    const metaPreview = metaDescription.length > 80 ? `${metaDescription.substring(0, 80)}...` : metaDescription;
+    console.log(`✓ Assertion passed: Homepage has a meta description ("${metaPreview}")`);
+
+    // Assertion: Verify the homepage has a navigation bar
+    const navCount = await page.locator('nav').count();
+    if (navCount === 0) {
+      throw new Error('Assertion failed: Expected a <nav> element on the homepage, but none was found');
+    }
+    console.log(`✓ Assertion passed: Homepage has a navigation bar (<nav> element present)`);
+
     console.log('\n✓ Playwright demo completed successfully!');
     console.log('✓ All assertions passed!');
-    return { success: true, pageTitle: title, headingCount: headings.length };
+    return { success: true, pageTitle: title, headingCount: headings.length, getStartedFound: getStartedCount > 0, metaDescriptionFound: !!metaDescription && metaDescription.trim().length > 0, navFound: navCount > 0 };
     
   } catch (error) {
     console.error('❌ Error during demo:', error.message);
-    process.exitCode = 1;
+    // only set exit code when running as a standalone script, not when used as a module
+    if (require.main === module) {
+      process.exitCode = 1;
+    }
     return { success: false, error: error.message };
   } finally {
     // Close the browser safely
