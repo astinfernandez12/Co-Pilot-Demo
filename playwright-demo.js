@@ -108,9 +108,16 @@ async function openPlaywrightDocs(options = {}) {
     const metaPreview = metaDescription.length > 80 ? `${metaDescription.substring(0, 80)}...` : metaDescription;
     console.log(`✓ Assertion passed: Homepage has a meta description ("${metaPreview}")`);
 
+    // Assertion: Verify the homepage has a navigation bar
+    const navCount = await page.locator('nav').count();
+    if (navCount === 0) {
+      throw new Error('Assertion failed: Expected a <nav> element on the homepage, but none was found');
+    }
+    console.log(`✓ Assertion passed: Homepage has a navigation bar (<nav> element present)`);
+
     console.log('\n✓ Playwright demo completed successfully!');
     console.log('✓ All assertions passed!');
-    return { success: true, pageTitle: title, headingCount: headings.length, getStartedFound: getStartedCount > 0, metaDescriptionFound: true };
+    return { success: true, pageTitle: title, headingCount: headings.length, getStartedFound: getStartedCount > 0, metaDescriptionFound: true, navFound: true };
     
   } catch (error) {
     console.error('❌ Error during demo:', error.message);
