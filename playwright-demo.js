@@ -16,8 +16,8 @@ async function openPlaywrightDocs(options = {}) {
   
   try {
     // Validate URL
-    if (!config.url.startsWith('http')) {
-      throw new Error('Invalid URL: URL must start with http or https');
+    if (!config.url.startsWith('http://') && !config.url.startsWith('https://')) {
+      throw new Error('Invalid URL: URL must start with http:// or https://');
     }
 
     // Launch browser in headless mode
@@ -117,7 +117,7 @@ async function openPlaywrightDocs(options = {}) {
 
     console.log('\n✓ Playwright demo completed successfully!');
     console.log('✓ All assertions passed!');
-    return { success: true, pageTitle: title, headingCount: headings.length, getStartedFound: getStartedCount > 0, metaDescriptionFound: true, navFound: true };
+    return { success: true, pageTitle: title, headingCount: headings.length, getStartedFound: getStartedCount > 0, metaDescriptionFound: !!metaDescription && metaDescription.trim().length > 0, navFound: navCount > 0 };
     
   } catch (error) {
     console.error('❌ Error during demo:', error.message);
