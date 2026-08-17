@@ -100,15 +100,17 @@ async function openPlaywrightDocs(options = {}) {
     console.log(`✓ Assertion passed: "Get started" call-to-action link is present on the homepage`);
 
     // Assertion: Verify the page meta description is present and non-empty
-    const metaDescription = await page.locator('meta[name="description"]').getAttribute('content');
+    // page.getAttribute returns null immediately when the element is absent; locator.getAttribute would time out instead
+    const metaDescription = await page.getAttribute('meta[name="description"]', 'content');
     if (!metaDescription || metaDescription.trim().length === 0) {
       throw new Error('Assertion failed: Expected a non-empty meta description on the homepage');
     }
-    console.log(`✓ Assertion passed: Homepage has a meta description ("${metaDescription.substring(0, 80)}...")`);
+    const metaPreview = metaDescription.length > 80 ? `${metaDescription.substring(0, 80)}...` : metaDescription;
+    console.log(`✓ Assertion passed: Homepage has a meta description ("${metaPreview}")`);
 
     console.log('\n✓ Playwright demo completed successfully!');
     console.log('✓ All assertions passed!');
-    return { success: true, pageTitle: title, headingCount: headings.length, getStartedFound: getStartedCount > 0 };
+    return { success: true, pageTitle: title, headingCount: headings.length, getStartedFound: getStartedCount > 0, metaDescriptionFound: true };
     
   } catch (error) {
     console.error('❌ Error during demo:', error.message);
