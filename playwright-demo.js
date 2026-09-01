@@ -94,10 +94,19 @@ async function openPlaywrightDocs(options = {}) {
       throw new Error(`Assertion failed: Expected URL to contain "playwright.dev", but got "${currentUrl}"`);
     }
     console.log(`✓ Assertion passed: Current URL is on correct domain (${currentUrl})`);
+
+    // Assertion: Verify the homepage has a visible "Get started" call-to-action link
+    const getStartedLink = page.getByRole('link', { name: /get started/i }).first();
+    try {
+      await getStartedLink.waitFor({ state: 'visible' });
+    } catch {
+      throw new Error('Assertion failed: Expected a visible "Get started" link on the homepage, but none was found');
+    }
+    console.log('✓ Assertion passed: "Get started" call-to-action link is present on the homepage');
     
     console.log('\n✓ Playwright demo completed successfully!');
     console.log('✓ All assertions passed!');
-    return { success: true, pageTitle: title, headingCount: headings.length };
+    return { success: true, pageTitle: title, headingCount: headings.length, getStartedFound: true };
     
   } catch (error) {
     console.error('❌ Error during demo:', error.message);
