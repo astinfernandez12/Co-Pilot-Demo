@@ -1,0 +1,17 @@
+{
+  "name": "copilot_training",
+  "version": "1.0.0",
+  "description": "This repository is for the copilot training purpose",
+  "main": "playwright-demo.js",
+  "scripts": {
+    "start": "node playwright-demo.js",
+    "test": "node playwright-demo.js",
+    "postinstall": "playwright install chromium"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "playwright": "^1.63.0"
+  }
+}
